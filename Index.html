@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review Soal Koding</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tipografi utama dan judul ramah anak */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Animasi transisi lembut antar tampilan */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-indigo-50/50 to-amber-50/60 text-slate-800 antialiased">
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Header Atas Aplikasi -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-indigo-100 shadow-sm">
+      <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-sm shrink-0">
+            💻
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display text-lg sm:text-2xl font-bold text-slate-900 truncate">
+              Review Soal Koding
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 truncate">
+              Koding &amp; Kecerdasan Artifisial • Kelas V SD/MI
+            </p>
+          </div>
+        </div>
+
+        <!-- Ringkasan Posisi & Skor Berjalan -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div id="hud-mode-badge" class="hidden px-3 py-1.5 rounded-2xl bg-amber-100 text-amber-950 border border-amber-300 font-semibold text-xs sm:text-sm">
+            Mode Perbaikan Soal Salah
+          </div>
+          <div class="px-3.5 py-1.5 rounded-2xl bg-indigo-50 text-indigo-900 border border-indigo-200 font-semibold text-xs sm:text-sm">
+            <span>Soal: </span>
+            <span id="hud-position" class="font-bold">1 / 45</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold text-xs sm:text-sm">
+            <span>Skor: </span>
+            <span id="hud-score" class="font-bold">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bilah Kemajuan -->
+      <div class="w-full h-2 bg-slate-100">
+        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+    </header>
+
+    <!-- Pesan Notifikasi Ramah Anak (Tanpa alert/confirm) -->
+    <div id="toast-container" class="max-w-4xl w-full mx-auto px-3 sm:px-6 pt-3 empty:hidden"></div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+      <!-- Layar Pembuka -->
+      <section id="welcome-screen" class="bg-white rounded-3xl border border-indigo-100 shadow-md p-5 sm:p-8 space-y-5 animate-pop-in">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-semibold">
+          <span>🎯</span>
+          <span>Latihan Interaktif • 45 Soal Terkelompok</span>
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+          Selamat Datang di Review Soal Koding
+        </h2>
+
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Jawab seluruh 45 soal yang terbagi ke dalam lima kelompok jenis soal (Pilihan Ganda, Pilihan Ganda Kompleks, Menjodohkan, Isian Singkat, dan Uraian/Esai). Urutan soal di dalam tiap kelompok sudah diacak secara acak saat game dimuat. Di bagian akhir kamu akan melihat skor akhir dan bisa menjawab kembali soal-soal yang masih salah.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-center">
+            <div class="font-display text-lg font-bold text-sky-800">15 Soal</div>
+            <div class="text-xs font-medium text-sky-900 mt-0.5">Pilihan Ganda</div>
+          </div>
+          <div class="rounded-2xl bg-violet-50 border border-violet-200 p-3 text-center">
+            <div class="font-display text-lg font-bold text-violet-800">5 Soal</div>
+            <div class="text-xs font-medium text-violet-900 mt-0.5">PG Kompleks</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+            <div class="font-display text-lg font-bold text-amber-900">10 Soal</div>
+            <div class="text-xs font-medium text-amber-900 mt-0.5">Menjodohkan</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+            <div class="font-display text-lg font-bold text-emerald-800">10 Soal</div>
+            <div class="text-xs font-medium text-emerald-900 mt-0.5">Isian Singkat</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-2xl bg-rose-50 border border-rose-200 p-3 text-center">
+            <div class="font-display text-lg font-bold text-rose-800">5 Soal</div>
+            <div class="text-xs font-medium text-rose-900 mt-0.5">Uraian / Esai</div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="beginSession()"
+            class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-display font-semibold text-base sm:text-lg shadow-md transition cursor-pointer"
+          >
+            Mulai Mengerjakan
+          </button>
+        </div>
+      </section>
+
+      <!-- Area Mengerjakan Soal -->
+      <section id="game-board" class="hidden space-y-4">
+        <div id="question-card" class="bg-white rounded-3xl border border-indigo-100 shadow-md p-5 sm:p-7 animate-pop-in">
+          <!-- Dirender secara dinamis -->
+        </div>
+
+        <!-- Navigasi Sederhana: Sebelumnya / Selanjutnya / Selesai -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btn-prev"
+            type="button"
+            onclick="navigateStep(-1)"
+            class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-slate-800 font-semibold text-sm sm:text-base transition cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              id="btn-next"
+              type="button"
+              onclick="navigateStep(1)"
+              class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer"
+            >
+              Selanjutnya
+            </button>
+
+            <button
+              id="btn-finish"
+              type="button"
+              onclick="finishActiveQueue()"
+              class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer"
+            >
+              Selesai
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layar Skor Akhir & Perbaikan Soal Salah -->
+      <section id="summary-screen" class="hidden bg-white rounded-3xl border border-indigo-100 shadow-lg p-5 sm:p-8 space-y-6 animate-pop-in">
+        <!-- Dirender secara dinamis -->
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-500">
+      Review Soal Koding • Koding &amp; Kecerdasan Artifisial Kelas V SD/MI
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * BANK 45 SOAL REVIEW SOAL KODING (KELAS V SD/MI)
+     * - 15 Pilihan Ganda (mc)
+     * - 5 Pilihan Ganda Kompleks (ms)
+     * - 10 Menjodohkan (match)
+     * - 10 Isian Singkat (short)
+     * - 5 Uraian / Esai (essay)
+     * Tanpa gambar yang membocorkan jawaban.
+     * =========================================================================
+     */
+
+    const MATCH_CHOICES = [
+      { code: "A", label: "Abstraksi" },
+      { code: "B", label: "Algoritma" },
+      { code: "C", label: "CPU (Central Processing Unit)" },
+      { code: "D", label: "Dekomposisi" },
+      { code: "E", label: "Kata Sandi (Password)" },
+      { code: "F", label: "Luaran (Output)" },
+      { code: "G", label: "Microsoft Word / Google Docs" },
+      { code: "H", label: "Pengenalan Pola" },
+      { code: "I", label: "Pseudocode" },
+      { code: "J", label: "Teknologi Digital" },
+      { code: "K", label: "Teknologi Analog" }
+    ];
+
+    const GROUP_DEFINITIONS = [
+      { type: "mc", label: "Pilihan Ganda" },
+      { type: "ms", label: "Pilihan Ganda Kompleks" },
+      { type: "match", label: "Menjodohkan" },
+      { type: "short", label: "Isian Singkat" },
+      { type: "essay", label: "Uraian / Esai" }
+    ];
+
+    const QUESTION_BANK = [
+      // ==================== 1. PILIHAN GANDA (15 SOAL) ====================
+      {
+        id: "PG-01",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Saat seseorang maupun sistem komputer menjumpai suatu persoalan, tindakan awal yang paling tepat dilakukan adalah ....",
+        options: [
+          "Tergesa-gesa menebak solusi tanpa menganalisis situasi",
+          "Mengenali inti persoalan serta menelusuri akar penyebabnya",
+          "Mencari pihak lain untuk dipersalahkan atas kendala yang muncul",
+          "Membiarkan persoalan berlarut agar hilang dengan sendirinya"
+        ],
+        correctAnswer: "Mengenali inti persoalan serta menelusuri akar penyebabnya",
+        feedbackRight: "Tepat! Mengenali inti persoalan dan mencari penyebab utamanya adalah langkah awal yang paling tepat.",
+        feedbackWrong: "Kurang tepat. Langkah pertama yang tepat adalah mengenali inti persoalan dan mencari penyebab utamanya."
+      },
+      {
+        id: "PG-02",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Menguraikan tugas besar yang kompleks menjadi bagian-bagian kecil agar lebih mudah dikerjakan dikenal sebagai ....",
+        options: [
+          "Abstraksi",
+          "Pengenalan Pola",
+          "Dekomposisi",
+          "Algoritma"
+        ],
+        correctAnswer: "Dekomposisi",
+        feedbackRight: "Benar! Memecah masalah besar menjadi bagian kecil disebut Dekomposisi.",
+        feedbackWrong: "Belum tepat. Menguraikan masalah besar menjadi bagian kecil disebut Dekomposisi."
+      },
+      {
+        id: "PG-03",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Di sekolah terdapat jadwal rutin tiap pekan: Senin upacara bendera, Selasa pelajaran Olahraga, dan Rabu kegiatan Pramuka. Keteraturan yang terus berulang ini mencerminkan ....",
+        options: [
+          "Pengenalan Pola",
+          "Abstraksi",
+          "Dekomposisi",
+          "Pemrograman"
+        ],
+        correctAnswer: "Pengenalan Pola",
+        feedbackRight: "Bagus! Urutan kegiatan yang berulang secara teratur merupakan contoh Pengenalan Pola.",
+        feedbackWrong: "Coba periksa kembali. Urutan kegiatan yang selalu berulang menunjukkan Pengenalan Pola."
+      },
+      {
+        id: "PG-04",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Ketika membaca denah lingkungan sekolah, Alya hanya mencermati letak ruang kelas, kantin, dan lapangan, tanpa menghitung jumlah kaca jendela atau corak lantai. Cara berpikir menyaring hal inti saja ini dinamakan ....",
+        options: [
+          "Algoritma",
+          "Abstraksi",
+          "Dekomposisi",
+          "Pengkodean"
+        ],
+        correctAnswer: "Abstraksi",
+        feedbackRight: "Tepat sekali! Fokus pada informasi penting dan mengabaikan detail tak relevan disebut Abstraksi.",
+        feedbackWrong: "Belum pas. Fokus pada hal penting saja tanpa rincian yang tidak relevan disebut Abstraksi."
+      },
+      {
+        id: "PG-05",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Rangkaian langkah yang logis, terarah, dan sistematis untuk menyelesaikan suatu masalah disebut ....",
+        options: [
+          "Pola",
+          "Logika",
+          "Algoritma",
+          "Masukan"
+        ],
+        correctAnswer: "Algoritma",
+        feedbackRight: "Benar! Algoritma adalah urutan langkah logis dan sistematis untuk menyelesaikan masalah.",
+        feedbackWrong: "Kurang tepat. Susunan langkah logis dan sistematis untuk menyelesaikan masalah disebut Algoritma."
+      },
+      {
+        id: "PG-06",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Cermati tahapan menyeduh teh celup berikut:\n(1) Menuangkan air panas\n(2) Menyiapkan gelas\n(3) Menaruh kantong teh celup\n(4) Mengaduk sampai rata\n\nSusunan langkah yang paling runtut adalah ....",
+        options: [
+          "(1) - (2) - (3) - (4)",
+          "(2) - (3) - (1) - (4)",
+          "(3) - (1) - (2) - (4)",
+          "(4) - (2) - (3) - (1)"
+        ],
+        correctAnswer: "(2) - (3) - (1) - (4)",
+        feedbackRight: "Tepat! Siapkan gelas (2), taruh teh celup (3), tuang air panas (1), lalu aduk hingga merata (4).",
+        feedbackWrong: "Urutannya belum tepat. Urutan yang logis adalah (2) - (3) - (1) - (4)."
+      },
+      {
+        id: "PG-07",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Penulisan rancangan langkah logis memakai bahasa sehari-hari yang terstruktur, biasanya dibuka dengan 'Mulai' dan ditutup 'Selesai', dinamakan ....",
+        options: [
+          "Python",
+          "Pseudocode",
+          "Scratch",
+          "Hardware"
+        ],
+        correctAnswer: "Pseudocode",
+        feedbackRight: "Benar! Penulisan langkah logis dengan bahasa sehari-hari yang terstruktur disebut Pseudocode.",
+        feedbackWrong: "Belum tepat. Rancangan langkah memakai bahasa sehari-hari yang terstruktur disebut Pseudocode."
+      },
+      {
+        id: "PG-08",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Sistem yang memanfaatkan perangkat elektronik serta kode digital untuk menyimpan, mengolah, dan mengirimkan informasi secara otomatis disebut ....",
+        options: [
+          "Teknologi Analog",
+          "Teknologi Digital",
+          "Teknologi Manual",
+          "Teknologi Mekanik"
+        ],
+        correctAnswer: "Teknologi Digital",
+        feedbackRight: "Tepat! Sistem elektronik dengan kode digital untuk mengolah dan mengirim informasi disebut Teknologi Digital.",
+        feedbackWrong: "Kurang tepat. Sistem dengan piranti elektronik dan kode digital disebut Teknologi Digital."
+      },
+      {
+        id: "PG-09",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Pasangan yang tepat antara perangkat analog dan padanan digitalnya terdapat pada pilihan ....",
+        options: [
+          "Jam jarum dan Surat pos",
+          "Radio kaset dan Aplikasi musik di ponsel",
+          "Koran cetak dan Buku tulis",
+          "Telepon genggam dan Televisi"
+        ],
+        correctAnswer: "Radio kaset dan Aplikasi musik di ponsel",
+        feedbackRight: "Benar! Radio kaset (analog) berpasangan dengan aplikasi musik di ponsel (digital).",
+        feedbackWrong: "Belum tepat. Pasangan analog dan digital yang sesuai adalah radio kaset dan aplikasi musik di ponsel."
+      },
+      {
+        id: "PG-10",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Bagian komputer yang berwujud fisik, tampak oleh mata, serta dapat disentuh langsung—seperti keyboard dan monitor—disebut ....",
+        options: [
+          "Perangkat Lunak (Software)",
+          "Perangkat Keras (Hardware)",
+          "Perangkat Brainware",
+          "Perangkat Sistem"
+        ],
+        correctAnswer: "Perangkat Keras (Hardware)",
+        feedbackRight: "Tepat! Bagian fisik komputer yang dapat dilihat dan disentuh disebut Perangkat Keras (Hardware).",
+        feedbackWrong: "Kurang tepat. Bagian fisik komputer yang dapat disentuh langsung disebut Perangkat Keras (Hardware)."
+      },
+      {
+        id: "PG-11",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Peran utama CPU (Central Processing Unit) di dalam sistem komputer adalah sebagai ....",
+        options: [
+          "Alat untuk menampilkan gambar dan teks",
+          "Tempat mengetik huruf dan angka",
+          "Otak pemroses semua data dan perintah",
+          "Alat untuk mencetak dokumen ke kertas"
+        ],
+        correctAnswer: "Otak pemroses semua data dan perintah",
+        feedbackRight: "Benar! CPU berfungsi sebagai otak pemroses seluruh data dan perintah pada komputer.",
+        feedbackWrong: "Belum tepat. Fungsi utama CPU adalah sebagai otak pemroses semua data dan perintah."
+      },
+      {
+        id: "PG-12",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Program seperti Microsoft Word, Google Chrome, dan aplikasi gim Roblox termasuk ke dalam kategori ....",
+        options: [
+          "Perangkat Keras",
+          "Perangkat Lunak (Software)",
+          "Perangkat Masukan",
+          "Perangkat Luaran"
+        ],
+        correctAnswer: "Perangkat Lunak (Software)",
+        feedbackRight: "Tepat! Aplikasi dan program seperti Word, Chrome, dan Roblox merupakan Perangkat Lunak (Software).",
+        feedbackWrong: "Kurang tepat. Aplikasi seperti Word, Chrome, dan Roblox termasuk Perangkat Lunak (Software)."
+      },
+      {
+        id: "PG-13",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Pada alur kerja sistem komputer, kegiatan mengetik teks menggunakan keyboard merupakan bagian dari tahap ....",
+        options: [
+          "Proses",
+          "Masukan (Input)",
+          "Luaran (Output)",
+          "Penyimpanan"
+        ],
+        correctAnswer: "Masukan (Input)",
+        feedbackRight: "Benar! Mengetik melalui keyboard mengirimkan data ke komputer sehingga termasuk Masukan (Input).",
+        feedbackWrong: "Belum pas. Mengetik teks lewat keyboard merupakan tahap Masukan (Input)."
+      },
+      {
+        id: "PG-14",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Data berikut yang tergolong informasi pribadi rahasia dan tidak boleh dibagikan kepada orang asing di internet adalah ....",
+        options: [
+          "Makanan favorit dan warna kesukaan",
+          "Kata sandi akun (password) dan alamat rumah",
+          "Hobi dan lagu kesukaan",
+          "Cita-cita dan klub sepak bola favorit"
+        ],
+        correctAnswer: "Kata sandi akun (password) dan alamat rumah",
+        feedbackRight: "Tepat! Kata sandi akun dan alamat rumah harus dijaga kerahasiaannya.",
+        feedbackWrong: "Kurang tepat. Kata sandi akun dan alamat rumah adalah informasi pribadi rahasia yang tidak boleh dibagikan."
+      },
+      {
+        id: "PG-15",
+        type: "mc",
+        typeLabel: "Pilihan Ganda",
+        badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+        prompt: "Pepi menerima pesan dari nomor asing berisi tautan (link) yang mengklaim ia memenangkan hadiah tablet gratis. Tindakan paling aman yang harus dilakukan Pepi adalah ....",
+        options: [
+          "Langsung mengklik tautan tersebut karena ingin hadiahnya",
+          "Membagikan tautan tersebut ke teman-teman kelas",
+          "Mengabaikan tautan dan bertanya/melapor kepada orang tua atau guru",
+          "Mengirimkan nama lengkap dan nomor telepon ke pengirim pesan"
+        ],
+        correctAnswer: "Mengabaikan tautan dan bertanya/melapor kepada orang tua atau guru",
+        feedbackRight: "Benar! Mengabaikan tautan mencurigakan lalu bertanya atau melapor kepada orang tua atau guru adalah langkah aman.",
+        feedbackWrong: "Belum tepat. Tindakan paling aman adalah mengabaikan tautan mencurigakan dan melapor ke orang tua atau guru."
+      },
+
+      // ==================== 2. PILIHAN GANDA KOMPLEKS (5 SOAL) ====================
+      {
+        id: "PGK-01",
+        type: "ms",
+        typeLabel: "Pilihan Ganda Kompleks",
+        badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
+        prompt: "Pernyataan manakah yang merupakan penerapan Berpikir Komputasional dalam kehidupan sehari-hari? (Pilih lebih dari satu)",
+        options: [
+          "Membagi tugas membersihkan rumah menjadi menyapu, mengepel, dan merapikan meja (Dekomposisi)",
+          "Membeli makanan di kantin tanpa melihat harga",
+          "Menyiapkan buku pelajaran malam hari sesuai jadwal harian yang berulang (Pengenalan Pola)",
+          "Terburu-buru berangkat sekolah tanpa memeriksa isi tas"
+        ],
+        correctAnswers: [
+          "Membagi tugas membersihkan rumah menjadi menyapu, mengepel, dan merapikan meja (Dekomposisi)",
+          "Menyiapkan buku pelajaran malam hari sesuai jadwal harian yang berulang (Pengenalan Pola)"
+        ],
+        feedbackRight: "Tepat! Membagi tugas rumah (dekomposisi) dan menyiapkan buku sesuai jadwal berulang (pengenalan pola) menerapkan berpikir komputasional.",
+        feedbackWrong: "Belum tepat. Pilih dua pernyataan yang menunjukkan dekomposisi dan pengenalan pola."
+      },
+      {
+        id: "PGK-02",
+        type: "ms",
+        typeLabel: "Pilihan Ganda Kompleks",
+        badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
+        prompt: "Komponen yang termasuk Perangkat Keras (Hardware) komputer adalah .... (Pilih lebih dari satu)",
+        options: [
+          "Monitor / Layar",
+          "Google Docs",
+          "Mouse / Tetikus",
+          "WhatsApp"
+        ],
+        correctAnswers: [
+          "Monitor / Layar",
+          "Mouse / Tetikus"
+        ],
+        feedbackRight: "Benar! Monitor / Layar dan Mouse / Tetikus adalah perangkat keras komputer.",
+        feedbackWrong: "Kurang tepat. Perangkat keras pada daftar ini adalah Monitor / Layar dan Mouse / Tetikus."
+      },
+      {
+        id: "PGK-03",
+        type: "ms",
+        typeLabel: "Pilihan Ganda Kompleks",
+        badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
+        prompt: "Di antara contoh berikut, manakah yang tergolong Perangkat Lunak Aplikasi (Application Software)? (Pilih lebih dari satu)",
+        options: [
+          "Google Chrome (Peramban Web)",
+          "Keyboard (Papan Ketik)",
+          "Scratch (Aplikasi Koding)",
+          "CPU (Central Processing Unit)"
+        ],
+        correctAnswers: [
+          "Google Chrome (Peramban Web)",
+          "Scratch (Aplikasi Koding)"
+        ],
+        feedbackRight: "Tepat! Google Chrome dan Scratch termasuk perangkat lunak aplikasi.",
+        feedbackWrong: "Belum tepat. Google Chrome dan Scratch adalah perangkat lunak aplikasi, sedangkan Keyboard dan CPU adalah perangkat keras."
+      },
+      {
+        id: "PGK-04",
+        type: "ms",
+        typeLabel: "Pilihan Ganda Kompleks",
+        badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
+        prompt: "Ciri-ciri kata sandi (password) yang kuat dan aman ditunjukkan oleh .... (Pilih lebih dari satu)",
+        options: [
+          "Menggunakan tanggal lahir sendiri seperti '12052014'",
+          "Terdiri dari minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, angka, dan simbol",
+          "Menggunakan kata sederhana seperti '123456' atau 'password'",
+          "Menggunakan kombinasi unik seperti 'K0d1ng@2026' yang sulit ditebak orang lain"
+        ],
+        correctAnswers: [
+          "Terdiri dari minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, angka, dan simbol",
+          "Menggunakan kombinasi unik seperti 'K0d1ng@2026' yang sulit ditebak orang lain"
+        ],
+        feedbackRight: "Benar! Kata sandi yang kuat menggunakan panjang memadai serta kombinasi karakter yang unik dan sulit ditebak.",
+        feedbackWrong: "Kurang tepat. Pilih dua ciri kata sandi kuat yang tidak memakai tanggal lahir atau kata umum."
+      },
+      {
+        id: "PGK-05",
+        type: "ms",
+        typeLabel: "Pilihan Ganda Kompleks",
+        badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
+        prompt: "Tindakan yang BUKAN merupakan cara bijak menjaga keamanan informasi pribadi di internet adalah .... (Pilih lebih dari satu)",
+        options: [
+          "Membagikan alamat rumah dan nomor HP di kolom komentar media sosial umum",
+          "Mengunduh aplikasi atau file hanya dari situs resmi dan terpercaya",
+          "Memberikan kata sandi akun kepada teman dekat agar bisa bermain game bersama",
+          "Selalu meminta izin kepada orang tua/guru sebelum mengunduh aplikasi baru"
+        ],
+        correctAnswers: [
+          "Membagikan alamat rumah dan nomor HP di kolom komentar media sosial umum",
+          "Memberikan kata sandi akun kepada teman dekat agar bisa bermain game bersama"
+        ],
+        feedbackRight: "Tepat! Membagikan data pribadi di ruang publik dan menyerahkan kata sandi kepada orang lain bukan cara yang bijak.",
+        feedbackWrong: "Perhatikan kata 'BUKAN'. Pilih dua tindakan yang membahayakan keamanan data pribadi."
+      },
+
+      // ==================== 3. MENJODOHKAN (10 SOAL) ====================
+      {
+        id: "JD-01",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Memecah masalah besar menjadi bagian-bagian kecil.\"",
+        correctCode: "D",
+        feedbackRight: "Benar! Pasangannya adalah D. Dekomposisi.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah D. Dekomposisi."
+      },
+      {
+        id: "JD-02",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Kemampuan melihat kesamaan atau hal yang berulang.\"",
+        correctCode: "H",
+        feedbackRight: "Benar! Pasangannya adalah H. Pengenalan Pola.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah H. Pengenalan Pola."
+      },
+      {
+        id: "JD-03",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Fokus pada informasi penting dan mengabaikan detail tak relevan.\"",
+        correctCode: "A",
+        feedbackRight: "Benar! Pasangannya adalah A. Abstraksi.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah A. Abstraksi."
+      },
+      {
+        id: "JD-04",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Langkah-langkah logis dan berurutan untuk menyelesaikan tugas.\"",
+        correctCode: "B",
+        feedbackRight: "Benar! Pasangannya adalah B. Algoritma.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah B. Algoritma."
+      },
+      {
+        id: "JD-05",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Cara menulis petunjuk terstruktur dengan bahasa sehari-hari.\"",
+        correctCode: "I",
+        feedbackRight: "Benar! Pasangannya adalah I. Pseudocode.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah I. Pseudocode."
+      },
+      {
+        id: "JD-06",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Teknologi yang bekerja menggunakan alat elektronik dan kode digital.\"",
+        correctCode: "J",
+        feedbackRight: "Benar! Pasangannya adalah J. Teknologi Digital.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah J. Teknologi Digital."
+      },
+      {
+        id: "JD-07",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Perangkat keras komputer yang berfungsi sebagai pemroses utama (otak).\"",
+        correctCode: "C",
+        feedbackRight: "Benar! Pasangannya adalah C. CPU (Central Processing Unit).",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah C. CPU (Central Processing Unit)."
+      },
+      {
+        id: "JD-08",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Contoh Perangkat Lunak Aplikasi pengolah kata.\"",
+        correctCode: "G",
+        feedbackRight: "Benar! Pasangannya adalah G. Microsoft Word / Google Docs.",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah G. Microsoft Word / Google Docs."
+      },
+      {
+        id: "JD-09",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Alur sistem komputer saat teks yang diketik muncul di layar monitor.\"",
+        correctCode: "F",
+        feedbackRight: "Benar! Pasangannya adalah F. Luaran (Output).",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah F. Luaran (Output)."
+      },
+      {
+        id: "JD-10",
+        type: "match",
+        typeLabel: "Menjodohkan",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        prompt: "Jodohkan pernyataan berikut dengan pilihan jawaban yang tepat:\n\"Informasi penting berupa kunci akses akun yang harus dirahasiakan.\"",
+        correctCode: "E",
+        feedbackRight: "Benar! Pasangannya adalah E. Kata Sandi (Password).",
+        feedbackWrong: "Belum tepat. Pasangan yang sesuai adalah E. Kata Sandi (Password)."
+      },
+
+      // ==================== 4. ISIAN SINGKAT (10 SOAL) ====================
+      {
+        id: "IS-01",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Cara berpikir yang teratur, sistematis, dan logis untuk memecahkan masalah sehari-hari seperti cara kerja komputer disebut berpikir ....",
+        acceptedAnswers: ["komputasional", "berpikir komputasional"],
+        displayAnswer: "komputasional",
+        feedbackRight: "Benar! Jawabannya adalah komputasional.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: komputasional."
+      },
+      {
+        id: "IS-02",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Ketika kamar sangat berantakan, kita membaginya menjadi merapikan buku, menyapu lantai, dan menata baju. Kegiatan membagi tugas ini menggunakan prinsip ....",
+        acceptedAnswers: ["dekomposisi"],
+        displayAnswer: "dekomposisi",
+        feedbackRight: "Benar! Jawabannya adalah dekomposisi.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: dekomposisi."
+      },
+      {
+        id: "IS-03",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Dalam menulis pseudocode, kata perintah pertama yang selalu ditulis pada awal langkah adalah ....",
+        acceptedAnswers: ["mulai"],
+        displayAnswer: "mulai",
+        feedbackRight: "Benar! Kata perintah di awal pseudocode adalah Mulai.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: Mulai."
+      },
+      {
+        id: "IS-04",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Perangkat yang digunakan untuk mengetik huruf, angka, dan simbol ke dalam komputer adalah ....",
+        acceptedAnswers: ["keyboard", "papan ketik"],
+        displayAnswer: "keyboard",
+        feedbackRight: "Benar! Jawabannya adalah keyboard.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: keyboard."
+      },
+      {
+        id: "IS-05",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Surat kertas dan jam dinding dengan jarum merupakan contoh dari penerapan teknologi ....",
+        acceptedAnswers: ["analog", "teknologi analog"],
+        displayAnswer: "analog",
+        feedbackRight: "Benar! Jawabannya adalah analog.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: analog."
+      },
+      {
+        id: "IS-06",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Perangkat fisik komputer yang dapat dilihat dan disentuh secara langsung dinamakan ....",
+        acceptedAnswers: ["perangkat keras", "hardware"],
+        displayAnswer: "perangkat keras",
+        feedbackRight: "Benar! Jawabannya adalah perangkat keras.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: perangkat keras."
+      },
+      {
+        id: "IS-07",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Program atau aplikasi yang berada di dalam komputer dan memberi instruksi pada perangkat keras disebut ....",
+        acceptedAnswers: ["perangkat lunak", "software"],
+        displayAnswer: "perangkat lunak",
+        feedbackRight: "Benar! Jawabannya adalah perangkat lunak.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: perangkat lunak."
+      },
+      {
+        id: "IS-08",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Alat pencetak yang digunakan untuk mengeluarkan hasil kerja komputer ke dalam bentuk cetakan kertas tergolong perangkat luaran atau ....",
+        acceptedAnswers: ["output", "luaran"],
+        displayAnswer: "output",
+        feedbackRight: "Benar! Jawabannya adalah output.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: output."
+      },
+      {
+        id: "IS-09",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Alur kerja komputer terdiri dari tiga tahapan utama secara berurutan, yaitu Masukan (Input) -> ____________ -> Luaran (Output).",
+        acceptedAnswers: ["proses", "process"],
+        displayAnswer: "proses",
+        feedbackRight: "Benar! Tahapannya adalah Masukan (Input) -> Proses -> Luaran (Output).",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: proses."
+      },
+      {
+        id: "IS-10",
+        type: "short",
+        typeLabel: "Isian Singkat",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        prompt: "Simbol gembok terkunci dan awalan 'https://' pada alamat situs web menandakan bahwa situs tersebut ....",
+        acceptedAnswers: ["aman", "terenkripsi"],
+        displayAnswer: "aman",
+        feedbackRight: "Benar! Situs tersebut aman.",
+        feedbackWrong: "Belum tepat. Jawaban yang diharapkan adalah: aman."
+      },
+
+      // ==================== 5. URAIAN / ESAI (5 SOAL) ====================
+      {
+        id: "ES-01",
+        type: "essay",
+        typeLabel: "Uraian / Esai",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        prompt: "Jelaskan apa yang dimaksud dengan Berpikir Komputasional dan sebutkan 4 elemen/fondasi utamanya!",
+        guide: "Poin penting: cara berpikir logis, sistematis, dan terstruktur untuk menyelesaikan masalah; 4 fondasinya adalah Dekomposisi, Pengenalan Pola, Abstraksi, dan Algoritma."
+      },
+      {
+        id: "ES-02",
+        type: "essay",
+        typeLabel: "Uraian / Esai",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        prompt: "Buatkan sebuah pseudocode sederhana tentang urutan langkah-langkah logis kegiatan kamu di pagi hari dari bangun tidur hingga siap berangkat ke sekolah!",
+        guide: "Poin penting: diawali 'Mulai', berurutan (bangun tidur, merapikan tempat tidur, mandi & berpakaian, sarapan, pamit), dan diakhiri 'Selesai'."
+      },
+      {
+        id: "ES-03",
+        type: "essay",
+        typeLabel: "Uraian / Esai",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        prompt: "Jelaskan perbedaan utama antara Teknologi Analog dan Teknologi Digital, serta berikan masing-masing 2 contoh bendanya!",
+        guide: "Poin penting: Teknologi Analog bekerja secara kontinu/fisik atau mekanik (contoh: jam dinding berjarum, surat kertas/radio kaset), sedangkan Teknologi Digital mengolah informasi berbasis kode digital elektronik (contoh: jam digital, komputer/ponsel/aplikasi musik digital)."
+      },
+      {
+        id: "ES-04",
+        type: "essay",
+        typeLabel: "Uraian / Esai",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        prompt: "Mengapa Perangkat Keras (Hardware) dan Perangkat Lunak (Software) pada komputer harus bekerja sama? Apa yang terjadi jika salah satunya tidak ada?",
+        guide: "Poin penting: Hardware memberi wujud fisik pemroses dan pelaksana, sedangkan Software memberi instruksi; jika salah satunya tidak ada, komputer tidak dapat menjalankan tugas secara lengkap."
+      },
+      {
+        id: "ES-05",
+        type: "essay",
+        typeLabel: "Uraian / Esai",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        prompt: "Jelaskan 3 langkah atau tips bijak yang harus kamu lakukan untuk menjaga keamanan informasi pribadi saat beraktivitas di internet!",
+        guide: "Poin penting: (1) tidak membagikan data pribadi rahasia seperti alamat rumah, nomor HP, atau kata sandi ke ruang publik/orang asing; (2) menggunakan kata sandi kuat dan tidak membagikannya; (3) mengunduh dari sumber resmi dan meminta izin/bantuan orang tua atau guru."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * STATE APLIKASI
+     * =========================================================================
+     */
+    let allOrderedQuestions = []; // 45 soal terurut per kelompok, diacak di dalam tiap kelompok
+    let activeQueue = [];         // Antrean soal yang sedang dikerjakan (45 soal atau subset soal salah)
+    let activeIndex = 0;          // Indeks soal aktif dalam activeQueue
+    let isRetryMode = false;      // True saat mengulang soal-soal yang salah
+
+    let userAnswers = {};         // question.id -> jawaban pengguna
+    let evaluationMap = {};       // question.id -> { checked, isCorrect, points }
+
+    const POINTS_PER_QUESTION = 10;
+
+    /**
+     * Mengacak array dengan algoritma Fisher-Yates
+     */
+    function shuffleArray(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Escape karakter HTML agar aman dirender
+     */
+    function escapeHtml(value) {
+      if (typeof value !== "string") return "";
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * Normalisasi teks jawaban isian singkat
+     */
+    function normalizeText(input) {
+      return String(input || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    /**
+     * Menampilkan pesan notifikasi ramah anak (tanpa alert)
+     */
+    function showToast(message, tone = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const palette = {
+        info: "bg-indigo-50 border-indigo-200 text-indigo-900",
+        success: "bg-emerald-50 border-emerald-200 text-emerald-900",
+        warning: "bg-amber-50 border-amber-300 text-amber-950"
+      };
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border ${palette[tone] || palette.info} text-xs sm:text-sm font-medium shadow-sm animate-pop-in">
+          <span>${escapeHtml(message)}</span>
+          <button type="button" onclick="clearToast()" class="px-2 py-0.5 rounded-lg hover:bg-black/5 font-bold cursor-pointer" aria-label="Tutup">✕</button>
+        </div>
+      `;
+    }
+
+    function clearToast() {
+      const container = document.getElementById("toast-container");
+      if (container) container.innerHTML = "";
+    }
+
+    /**
+     * Menyiapkan 45 soal dengan urutan per kelompok dan mengacak urutan di dalam tiap kelompok
+     */
+    function buildShuffledGroupedQuestions() {
+      const result = [];
+      GROUP_DEFINITIONS.forEach((group) => {
+        const items = QUESTION_BANK.filter((q) => q.type === group.type);
+        const shuffledItems = shuffleArray(items);
+        shuffledItems.forEach((q, indexInGroup) => {
+          result.push({
+            ...q,
+            groupName: group.label,
+            indexInGroup: indexInGroup + 1,
+            totalInGroup: shuffledItems.length,
+            shuffledOptions: q.options ? shuffleArray(q.options) : undefined
+          });
+        });
+      });
+      return result;
+    }
+
+    /**
+     * Inisialisasi data saat halaman dimuat
+     */
+    function initGame() {
+      try {
+        allOrderedQuestions = buildShuffledGroupedQuestions();
+        userAnswers = {};
+        evaluationMap = {};
+
+        allOrderedQuestions.forEach((q) => {
+          if (q.type === "mc") userAnswers[q.id] = null;
+          else if (q.type === "ms") userAnswers[q.id] = [];
+          else userAnswers[q.id] = "";
+
+          evaluationMap[q.id] = {
+            checked: false,
+            isCorrect: null,
+            points: 0
+          };
+        });
+
+        activeQueue = allOrderedQuestions.slice();
+        activeIndex = 0;
+        isRetryMode = false;
+        updateHud();
+      } catch (err) {
+        showToast("Terjadi kendala saat menyiapkan soal.", "warning");
+      }
+    }
+
+    /**
+     * Memulai sesi dari layar pembuka
+     */
+    function beginSession() {
+      clearToast();
+      document.getElementById("welcome-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("game-board").classList.remove("hidden");
+      activeIndex = 0;
+      renderBoard();
+    }
+
+    /**
+     * Mengevaluasi satu soal berdasarkan jawaban saat ini
+     */
+    function evaluateQuestion(q) {
+      const ans = userAnswers[q.id];
+
+      if (q.type === "mc") {
+        if (!ans) return { hasAnswer: false, isCorrect: false, points: 0 };
+        const ok = ans === q.correctAnswer;
+        return { hasAnswer: true, isCorrect: ok, points: ok ? POINTS_PER_QUESTION : 0 };
+      }
+
+      if (q.type === "ms") {
+        if (!Array.isArray(ans) || ans.length === 0) {
+          return { hasAnswer: false, isCorrect: false, points: 0 };
+        }
+        const expected = q.correctAnswers.slice().sort();
+        const actual = ans.slice().sort();
+        const ok =
+          expected.length === actual.length &&
+          expected.every((val, idx) => val === actual[idx]);
+        return { hasAnswer: true, isCorrect: ok, points: ok ? POINTS_PER_QUESTION : 0 };
+      }
+
+      if (q.type === "match") {
+        if (!ans) return { hasAnswer: false, isCorrect: false, points: 0 };
+        const ok = ans === q.correctCode;
+        return { hasAnswer: true, isCorrect: ok, points: ok ? POINTS_PER_QUESTION : 0 };
+      }
+
+      if (q.type === "short") {
+        const norm = normalizeText(ans);
+        if (!norm) return { hasAnswer: false, isCorrect: false, points: 0 };
+        const ok = q.acceptedAnswers.some((cand) => normalizeText(cand) === norm);
+        return { hasAnswer: true, isCorrect: ok, points: ok ? POINTS_PER_QUESTION : 0 };
+      }
+
+      if (q.type === "essay") {
+        const trimmed = String(ans || "").trim();
+        if (!trimmed) return { hasAnswer: false, isCorrect: false, points: 0 };
+        // Esai dinilai tuntas/benar jika sudah ditulis dengan jelas
+        return { hasAnswer: true, isCorrect: true, points: POINTS_PER_QUESTION };
+      }
+
+      return { hasAnswer: false, isCorrect: false, points: 0 };
+    }
+
+    /**
+     * Memeriksa soal yang sedang ditampilkan
+     */
+    function checkCurrentAnswer() {
+      const q = activeQueue[activeIndex];
+      if (!q) return;
+
+      const res = evaluateQuestion(q);
+      if (!res.hasAnswer) {
+        showToast("Isi atau pilih jawaban terlebih dahulu sebelum memeriksa.", "warning");
+        return;
+      }
+
+      clearToast();
+      evaluationMap[q.id] = {
+        checked: true,
+        isCorrect: res.isCorrect,
+        points: res.points
+      };
+
+      renderBoard();
+    }
+
+    /**
+     * Navigasi langkah: -1 (Sebelumnya) atau +1 (Selanjutnya)
+     */
+    function navigateStep(delta) {
+      const nextIdx = activeIndex + delta;
+      if (nextIdx < 0 || nextIdx >= activeQueue.length) return;
+      clearToast();
+      activeIndex = nextIdx;
+      renderBoard();
+    }
+
+    /**
+     * Menyelesaikan antrean aktif dan menampilkan skor akhir
+     */
+    function finishActiveQueue() {
+      // Pastikan seluruh soal pada allOrderedQuestions dievaluasi otomatis jika sudah terisi
+      allOrderedQuestions.forEach((q) => {
+        const res = evaluateQuestion(q);
+        if (res.hasAnswer) {
+          evaluationMap[q.id] = {
+            checked: true,
+            isCorrect: res.isCorrect,
+            points: res.points
+          };
+        }
+      });
+
+      clearToast();
+      document.getElementById("welcome-screen").classList.add("hidden");
+      document.getElementById("game-board").classList.add("hidden");
+      document.getElementById("summary-screen").classList.remove("hidden");
+      renderSummaryScreen();
+      updateHud();
+    }
+
+    /**
+     * Memulai mode jawab ulang khusus untuk soal-soal yang belum benar / salah dijawab
+     */
+    function retryWrongQuestions() {
+      const wrongList = allOrderedQuestions.filter((q) => {
+        const res = evaluateQuestion(q);
+        return !res.isCorrect;
+      });
+
+      if (wrongList.length === 0) {
+        showToast("Semua soal sudah dijawab dengan benar!", "success");
+        return;
+      }
+
+      wrongList.forEach((q) => {
+        if (q.type === "mc") userAnswers[q.id] = null;
+        else if (q.type === "ms") userAnswers[q.id] = [];
+        else userAnswers[q.id] = "";
+
+        evaluationMap[q.id] = {
+          checked: false,
+          isCorrect: null,
+          points: 0
+        };
+      });
+
+      isRetryMode = true;
+      activeQueue = wrongList;
+      activeIndex = 0;
+
+      clearToast();
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("game-board").classList.remove("hidden");
+      showToast(`Menjawab kembali ${wrongList.length} soal yang belum tepat. Semangat!`, "info");
+      renderBoard();
+    }
+
+    /**
+     * Menghitung total skor saat ini dari seluruh 45 soal
+     */
+    function getTotalScore() {
+      return allOrderedQuestions.reduce((sum, q) => {
+        const ev = evaluationMap[q.id];
+        return sum + (ev && ev.checked ? Number(ev.points || 0) : 0);
+      }, 0);
+    }
+
+    /**
+     * Menghitung jumlah soal yang benar dari seluruh 45 soal
+     */
+    function getCorrectCount() {
+      return allOrderedQuestions.reduce((count, q) => {
+        const ev = evaluationMap[q.id];
+        return count + (ev && ev.checked && ev.isCorrect ? 1 : 0);
+      }, 0);
+    }
+
+    /**
+     * Memperbarui HUD di header
+     */
+    function updateHud() {
+      const posEl = document.getElementById("hud-position");
+      const scoreEl = document.getElementById("hud-score");
+      const barEl = document.getElementById("progress-bar-fill");
+      const modeBadge = document.getElementById("hud-mode-badge");
+
+      const totalInQueue = activeQueue.length || 1;
+      const currentNum = Math.min(activeIndex + 1, totalInQueue);
+      posEl.textContent = `${currentNum} / ${totalInQueue}`;
+      scoreEl.textContent = getTotalScore();
+
+      const pct = Math.round((currentNum / totalInQueue) * 100);
+      barEl.style.width = `${pct}%`;
+
+      if (isRetryMode) {
+        modeBadge.classList.remove("hidden");
+      } else {
+        modeBadge.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Merender kartu soal aktif dan tombol navigasi
+     */
+    function renderBoard() {
+      updateHud();
+
+      const card = document.getElementById("question-card");
+      const q = activeQueue[activeIndex];
+      if (!card || !q) return;
+
+      const ans = userAnswers[q.id];
+      const ev = evaluationMap[q.id] || { checked: false, isCorrect: null, points: 0 };
+
+      let inputSectionHtml = "";
+
+      if (q.type === "mc") {
+        const choiceLabels = ["A", "B", "C", "D"];
+        inputSectionHtml = `
+          <div class="space-y-3">
+            ${q.shuffledOptions.map((opt, idx) => {
+              const selected = ans === opt;
+              const cls = selected
+                ? "bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200 text-indigo-950"
+                : "bg-slate-50/80 hover:bg-indigo-50/50 border-slate-200 text-slate-800";
+              return `
+                <button
+                  type="button"
+                  onclick="chooseMcOption('${q.id}', ${idx})"
+                  class="w-full text-left p-4 rounded-2xl border ${cls} transition cursor-pointer flex items-start gap-3.5"
+                >
+                  <span class="w-8 h-8 rounded-xl ${selected ? "bg-indigo-600 text-white" : "bg-white text-slate-700 border border-slate-300"} font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                    ${choiceLabels[idx]}
+                  </span>
+                  <span class="text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (q.type === "ms") {
+        const picked = Array.isArray(ans) ? ans : [];
+        inputSectionHtml = `
+          <div class="mb-3 px-3.5 py-2 rounded-2xl bg-violet-50 border border-violet-200 text-violet-900 text-xs sm:text-sm font-medium">
+            Pilih lebih dari satu jawaban yang benar.
+          </div>
+          <div class="space-y-3">
+            ${q.shuffledOptions.map((opt, idx) => {
+              const isChecked = picked.includes(opt);
+              const cls = isChecked
+                ? "bg-violet-50 border-violet-500 ring-2 ring-violet-200 text-violet-950"
+                : "bg-slate-50/80 hover:bg-violet-50/50 border-slate-200 text-slate-800";
+              return `
+                <button
+                  type="button"
+                  onclick="toggleMsOption('${q.id}', ${idx})"
+                  class="w-full text-left p-4 rounded-2xl border ${cls} transition cursor-pointer flex items-start gap-3.5"
+                >
+                  <span class="w-6 h-6 rounded-lg ${isChecked ? "bg-violet-600 border-violet-600 text-white" : "bg-white border-slate-400 text-transparent"} border-2 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                    ✓
+                  </span>
+                  <span class="text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (q.type === "match") {
+        inputSectionHtml = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2.5">
+                Pilihan Jawaban (A–K)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${MATCH_CHOICES.map((item) => {
+                  const selected = ans === item.code;
+                  return `
+                    <button
+                      type="button"
+                      onclick="chooseMatchAnswer('${q.id}', '${item.code}')"
+                      class="text-left px-3.5 py-2.5 rounded-xl border transition cursor-pointer flex items-center gap-2.5 text-xs sm:text-sm ${
+                        selected
+                          ? "bg-amber-500 text-white border-amber-600 font-semibold shadow-sm"
+                          : "bg-white hover:bg-amber-100/70 text-slate-800 border-amber-200"
+                      }"
+                    >
+                      <span class="w-6 h-6 rounded-lg ${selected ? "bg-white text-amber-700" : "bg-amber-100 text-amber-900"} font-bold flex items-center justify-center shrink-0">
+                        ${item.code}
+                      </span>
+                      <span class="leading-snug">${escapeHtml(item.label)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="match-dropdown" class="text-sm font-semibold text-slate-700">
+                Jawaban terpilih:
+              </label>
+              <select
+                id="match-dropdown"
+                onchange="chooseMatchAnswer('${q.id}', this.value)"
+                class="px-4 py-2.5 rounded-2xl border border-slate-300 bg-white text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+              >
+                <option value="">-- Pilih A–K --</option>
+                ${MATCH_CHOICES.map((item) => `
+                  <option value="${item.code}" ${ans === item.code ? "selected" : ""}>
+                    ${item.code}. ${escapeHtml(item.label)}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (q.type === "short") {
+        inputSectionHtml = `
+          <div class="space-y-2.5">
+            <label for="short-answer-input" class="block text-sm font-semibold text-slate-700">
+              Tuliskan jawaban singkatmu:
+            </label>
+            <input
+              id="short-answer-input"
+              type="text"
+              value="${escapeHtml(ans || "")}"
+              oninput="handleShortInput('${q.id}', this.value)"
+              placeholder="Ketik jawaban di sini..."
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm sm:text-base font-medium text-slate-900 bg-slate-50 focus:bg-white transition"
+            />
+          </div>
+        `;
+      } else if (q.type === "essay") {
+        inputSectionHtml = `
+          <div class="space-y-3">
+            <label for="essay-answer-input" class="block text-sm font-semibold text-slate-700">
+              Tuliskan jawaban uraianmu:
+            </label>
+            <textarea
+              id="essay-answer-input"
+              rows="5"
+              oninput="handleEssayInput('${q.id}', this.value)"
+              placeholder="Tuliskan penjelasan atau pseudocode kamu di sini..."
+              class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-rose-400 focus:outline-none text-sm sm:text-base text-slate-900 bg-slate-50 focus:bg-white transition leading-relaxed"
+            >${escapeHtml(ans || "")}</textarea>
+          </div>
+        `;
+      }
+
+      let feedbackHtml = "";
+      if (ev.checked) {
+        if (q.type === "essay") {
+          feedbackHtml = `
+            <div class="mt-5 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 space-y-1.5 animate-pop-in">
+              <div class="font-bold text-sm text-indigo-900">Jawaban Tersimpan (+${POINTS_PER_QUESTION} Poin)</div>
+              <p class="text-xs sm:text-sm leading-relaxed text-indigo-950">${escapeHtml(q.guide)}</p>
+            </div>
+          `;
+        } else if (ev.isCorrect) {
+          feedbackHtml = `
+            <div class="mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 animate-pop-in">
+              <div class="font-bold text-sm text-emerald-900">Jawaban Benar (+${POINTS_PER_QUESTION} Poin)</div>
+              <p class="text-xs sm:text-sm leading-relaxed mt-0.5">${escapeHtml(q.feedbackRight)}</p>
+            </div>
+          `;
+        } else {
+          feedbackHtml = `
+            <div class="mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 animate-pop-in">
+              <div class="font-bold text-sm text-amber-900">Jawaban Belum Tepat (0 Poin)</div>
+              <p class="text-xs sm:text-sm leading-relaxed mt-0.5">${escapeHtml(q.feedbackWrong)}</p>
+            </div>
+          `;
+        }
+      }
+
+      card.className = "bg-white rounded-3xl border border-indigo-100 shadow-md p-5 sm:p-7 animate-pop-in";
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full border text-xs sm:text-sm font-semibold ${q.badgeClass}">
+              ${escapeHtml(q.groupName)}
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+              Bagian ${q.indexInGroup} dari ${q.totalInGroup}
+            </span>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-500">
+            ${activeIndex + 1} / ${activeQueue.length}
+          </span>
+        </div>
+
+        <h2 class="text-base sm:text-xl font-bold text-slate-900 leading-relaxed whitespace-pre-line mb-5">
+          ${escapeHtml(q.prompt)}
+        </h2>
+
+        ${inputSectionHtml}
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onclick="checkCurrentAnswer()"
+            class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer"
+          >
+            Periksa Jawaban
+          </button>
+
+          <span class="text-xs text-slate-500">
+            ${ev.checked ? "Sudah diperiksa" : "Belum diperiksa"}
+          </span>
+        </div>
+
+        ${feedbackHtml}
+      `;
+
+      document.getElementById("btn-prev").disabled = activeIndex === 0;
+      document.getElementById("btn-next").disabled = activeIndex === activeQueue.length - 1;
+    }
+
+    /**
+     * Handler interaksi jawaban
+     */
+    function chooseMcOption(qid, optIdx) {
+      const q = activeQueue.find((item) => item.id === qid);
+      if (!q || !q.shuffledOptions) return;
+      userAnswers[qid] = q.shuffledOptions[optIdx];
+      evaluationMap[qid] = { checked: false, isCorrect: null, points: 0 };
+      renderBoard();
+    }
+
+    function toggleMsOption(qid, optIdx) {
+      const q = activeQueue.find((item) => item.id === qid);
+      if (!q || !q.shuffledOptions) return;
+      const val = q.shuffledOptions[optIdx];
+      const list = Array.isArray(userAnswers[qid]) ? userAnswers[qid].slice() : [];
+      const idx = list.indexOf(val);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(val);
+      userAnswers[qid] = list;
+      evaluationMap[qid] = { checked: false, isCorrect: null, points: 0 };
+      renderBoard();
+    }
+
+    function chooseMatchAnswer(qid, code) {
+      userAnswers[qid] = code || "";
+      evaluationMap[qid] = { checked: false, isCorrect: null, points: 0 };
+      renderBoard();
+    }
+
+    function handleShortInput(qid, val) {
+      userAnswers[qid] = val;
+      evaluationMap[qid] = { checked: false, isCorrect: null, points: 0 };
+      updateHud();
+    }
+
+    function handleEssayInput(qid, val) {
+      userAnswers[qid] = val;
+      evaluationMap[qid] = { checked: false, isCorrect: null, points: 0 };
+      updateHud();
+    }
+
+    /**
+     * Merender halaman skor akhir serta tombol jawab ulang soal yang salah
+     */
+    function renderSummaryScreen() {
+      const summaryEl = document.getElementById("summary-screen");
+      const totalQuestions = allOrderedQuestions.length;
+      const maxScore = totalQuestions * POINTS_PER_QUESTION;
+      const score = getTotalScore();
+      const correctCount = getCorrectCount();
+      const percentage = Math.round((score / maxScore) * 100);
+
+      const wrongQuestions = allOrderedQuestions.filter((q) => {
+        const res = evaluateQuestion(q);
+        return !res.isCorrect;
+      });
+
+      const listRows = allOrderedQuestions.map((q) => {
+        const res = evaluateQuestion(q);
+        const ans = userAnswers[q.id];
+
+        let answerDisplay = "<span class='italic text-slate-400'>Belum dijawab</span>";
+        if (q.type === "mc" && ans) {
+          answerDisplay = escapeHtml(ans);
+        } else if (q.type === "ms" && Array.isArray(ans) && ans.length > 0) {
+          answerDisplay = escapeHtml(ans.join("; "));
+        } else if (q.type === "match" && ans) {
+          const found = MATCH_CHOICES.find((m) => m.code === ans);
+          answerDisplay = escapeHtml(found ? `${found.code}. ${found.label}` : ans);
+        } else if ((q.type === "short" || q.type === "essay") && String(ans || "").trim()) {
+          answerDisplay = escapeHtml(String(ans).trim());
+        }
+
+        const statusBadge = res.isCorrect
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Benar (+${POINTS_PER_QUESTION})</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">Perlu Diperbaiki (0)</span>`;
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${q.badgeClass}">${escapeHtml(q.groupName)}</span>
+                <span class="text-xs text-slate-500">Bagian ${q.indexInGroup} / ${q.totalInGroup}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <p class="text-sm font-semibold text-slate-900">${escapeHtml(q.prompt)}</p>
+            <p class="text-xs sm:text-sm text-slate-600 break-words">
+              <span class="font-semibold text-slate-700">Jawabanmu:</span> ${answerDisplay}
+            </p>
+          </div>
+        `;
+      }).join("");
+
+      summaryEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold mb-2">
+              <span>📊</span>
+              <span>Hasil Akhir Latihan</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              Skor Akhir Review Soal Koding
+            </h2>
+          </div>
+
+          ${
+            wrongQuestions.length > 0
+              ? `
+                <button
+                  type="button"
+                  onclick="retryWrongQuestions()"
+                  class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer"
+                >
+                  Jawab Kembali Soal Salah (${wrongQuestions.length})
+                </button>
+              `
+              : `
+                <div class="px-4 py-2.5 rounded-2xl bg-emerald-100 text-emerald-900 font-semibold text-sm">
+                  Semua Soal Sudah Benar!
+                </div>
+              `
+          }
+        </div>
+
+        <!-- Ringkasan Skor -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs font-semibold text-indigo-700">Skor Akhir</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-indigo-950 mt-1">
+              ${score} <span class="text-sm font-normal text-indigo-800">/ ${maxScore}</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-semibold text-emerald-800">Persentase Skor</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 mt-1">
+              ${percentage}%
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-semibold text-amber-900">Soal Tuntas / Perlu Diulang</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-amber-950 mt-1.5">
+              ${correctCount} Benar • ${wrongQuestions.length} Salah
+            </div>
+          </div>
+        </div>
+
+        <!-- Rincian Jawaban Seluruh Soal -->
+        <div class="space-y-3">
+          <h3 class="font-display text-lg font-bold text-slate-900">
+            Rincian Hasil Seluruh Soal (${totalQuestions} Soal)
+          </h3>
+          <div class="space-y-2.5 max-h-[30rem] overflow-y-auto pr-1">
+            ${listRows}
+          </div>
+        </div>
+      `;
+    }
+
+    // Menjalankan inisialisasi saat dokumen siap
+    window.addEventListener("DOMContentLoaded", () => {
+      initGame();
+    });
+  </script>
+</body>
+</html>
